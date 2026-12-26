@@ -1,14 +1,14 @@
 export const projects = [
   {
     "id": 1,
-    "title": "Gema Enterprise test",
+    "title": "Gema Enterprise V.1",
     "category": "Web Development",
     "techStack": [
       "Laravel",
       "PHP",
       "MySQL"
     ],
-    "difficulty": "Easy",
+    "difficulty": "Hard",
     "githubUrl": "https://github.com/hansagung",
     "figmaUrl": "https://figma.com",
     "status": "Completed",
