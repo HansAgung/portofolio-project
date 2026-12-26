@@ -120,26 +120,76 @@ const SecretAdminModal = ({ isOpen, onClose }) => {
   const [editingIndex, setEditingIndex] = useState(null);
   const [copied, setCopied] = useState(false);
   const [saveStatus, setSaveStatus] = useState('');
+  const [ghRepo, setGhRepo] = useState(() => localStorage.getItem('gh_repo') || '');
+  const [ghBranch, setGhBranch] = useState(() => localStorage.getItem('gh_branch') || 'main');
+  const [ghToken, setGhToken] = useState(() => localStorage.getItem('gh_token') || '');
+
+  const saveGhConfig = (repo, branch, token) => {
+    setGhRepo(repo);
+    setGhBranch(branch);
+    setGhToken(token);
+    localStorage.setItem('gh_repo', repo);
+    localStorage.setItem('gh_branch', branch);
+    localStorage.setItem('gh_token', token);
+  };
 
   const persistToFile = async (key, nextList) => {
-    try {
-      const ds = DATASETS[key];
-      const base = import.meta.env.BASE_URL || '/';
-      const res = await fetch(`${base}__save-data`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fileName: ds.fileName,
-          exportName: ds.exportName,
-          data: nextList,
-        }),
-      });
-      if (res.ok) {
-        setSaveStatus(`Saved to src/data/${ds.fileName}`);
-        setTimeout(() => setSaveStatus(''), 2500);
+    const ds = DATASETS[key];
+    const fileContent = `export const ${ds.exportName} = ${JSON.stringify(nextList, null, 2)};\n`;
+
+    // 1. Try local Vite dev middleware
+    if (import.meta.env.DEV) {
+      try {
+        const base = import.meta.env.BASE_URL || '/';
+        const res = await fetch(`${base}__save-data`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fileName: ds.fileName,
+            exportName: ds.exportName,
+            data: nextList,
+          }),
+        });
+        if (res.ok) {
+          setSaveStatus(`Saved to src/data/${ds.fileName}`);
+          setTimeout(() => setSaveStatus(''), 3000);
+        }
+      } catch {
+        // Ignore if dev middleware unavailable
       }
-    } catch {
-      // Ignore in production build where dev middleware is absent
+    }
+
+    // 2. Try GitHub API Auto-Commit if configured
+    if (ghRepo.trim() && ghToken.trim()) {
+      try {
+        const apiUrl = `https://api.github.com/repos/${ghRepo.trim()}/contents/src/data/${ds.fileName}`;
+        const headers = {
+          Authorization: `Bearer ${ghToken.trim()}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+        };
+        const getRes = await fetch(`${apiUrl}?ref=${ghBranch.trim() || 'main'}`, { headers });
+        const getJson = getRes.ok ? await getRes.json() : {};
+        const encoded = btoa(unescape(encodeURIComponent(fileContent)));
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: `chore: update src/data/${ds.fileName}`,
+            content: encoded,
+            sha: getJson.sha,
+            branch: ghBranch.trim() || 'main',
+          }),
+        });
+        if (putRes.ok) {
+          setSaveStatus(`Committed to GitHub (${ds.fileName})`);
+          setTimeout(() => setSaveStatus(''), 3500);
+        } else {
+          setSaveStatus('GitHub commit failed — check Repo/Token');
+        }
+      } catch {
+        setSaveStatus('GitHub network error');
+      }
     }
   };
 
@@ -301,6 +351,31 @@ const SecretAdminModal = ({ isOpen, onClose }) => {
           </form>
         ) : (
           <div className="space-y-6">
+            {/* GitHub Auto-Commit Config */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 border border-black/10 dark:border-white/10 p-3">
+              <input
+                type="text"
+                value={ghRepo}
+                onChange={(e) => saveGhConfig(e.target.value, ghBranch, ghToken)}
+                placeholder="GitHub Repo (owner/repo)"
+                className="px-2.5 py-1.5 bg-transparent border border-black/15 dark:border-white/15 text-[11px] font-mono"
+              />
+              <input
+                type="text"
+                value={ghBranch}
+                onChange={(e) => saveGhConfig(ghRepo, e.target.value, ghToken)}
+                placeholder="Branch (main)"
+                className="px-2.5 py-1.5 bg-transparent border border-black/15 dark:border-white/15 text-[11px] font-mono"
+              />
+              <input
+                type="password"
+                value={ghToken}
+                onChange={(e) => saveGhConfig(ghRepo, ghBranch, e.target.value)}
+                placeholder="GitHub PAT (Contents R/W)"
+                className="px-2.5 py-1.5 bg-transparent border border-black/15 dark:border-white/15 text-[11px] font-mono"
+              />
+            </div>
+
             {/* Dataset Selector */}
             <div className="flex flex-wrap gap-2">
               {Object.keys(DATASETS).map((key) => (
