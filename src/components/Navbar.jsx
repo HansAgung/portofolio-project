@@ -1,101 +1,126 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ChevronRight } from 'lucide-react'; // Tambah icon untuk mobile
+import { Menu, X, Sun, Moon } from 'lucide-react';
+
+const NAV_ITEMS = [
+  { label: 'Home', path: '/' },
+  { label: 'About', path: '/about-me' },
+  { label: 'Projects', path: '/project' },
+  { label: 'Insights', path: '/IlmuDaging' },
+  { label: 'Services', path: '/service' },
+];
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isDark, setIsDark] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('theme') === 'dark';
+    }
+    return false;
+  });
   const location = useLocation();
 
-  // Tutup menu otomatis jika pindah halaman
   useEffect(() => {
-    setIsOpen(false);
-  }, [location]);
+    const root = document.documentElement;
+    if (isDark) {
+      root.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      root.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    }
+  }, [isDark]);
 
-  const menuItems = [
-    { label: "Siapa saya", path: "/about-me" },
-    { label: "Bantu Saya", path: "/service" },
-    { label: "Hans.Dev", path: "/" },
-    { label: "Projek Saya", path: "/project" },
-    { label: "IlmuDaging", path: "/IlmuDaging" },
-  ];
+  const isPathActive = (path) =>
+    path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
 
   return (
-    <nav className="fixed top-6 left-0 w-full flex justify-center z-[100] px-4">
-      {/* DESKTOP & TABLET WIDE (lg ke atas) */}
-      <motion.div 
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        className="hidden lg:flex bg-black/80 backdrop-blur-xl border border-white/10 px-8 py-3 rounded-full items-center gap-8 shadow-[0_0_20px_rgba(0,0,0,0.5)]"
-      >
-        {menuItems.map((item) => (
-          <Link 
-            key={item.label} 
-            to={item.path} 
-            className={`text-[11px] font-bold uppercase tracking-widest transition-all hover:text-green-400 ${
-              item.label === "Hans.Dev" 
-              ? "flex items-center gap-2 text-white italic text-xl font-black" 
-              : "text-slate-400"
-            }`}
-          >
-            {item.label === "Hans.Dev" && (
-              <div className="w-5 h-5 bg-green-500 rounded-full animate-pulse shadow-[0_0_15px_#22c55e]"></div>
-            )}
-            {item.label}
-          </Link>
-        ))}
-      </motion.div>
-
-      {/* MOBILE & TABLET (sm & md) - HAMBURGER TRIGGER */}
-      <div className="lg:hidden w-full max-w-md flex justify-between items-center bg-black/80 backdrop-blur-xl border border-white/10 px-6 py-4 rounded-3xl shadow-2xl">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="w-4 h-4 bg-green-500 rounded-full animate-pulse shadow-[0_0_10px_#22c55e]"></div>
-          <span className="font-black italic text-lg uppercase">Hans.<span className="text-green-600">Dev</span></span>
-        </Link>
-        
-        <button 
-          onClick={() => setIsOpen(!isOpen)}
-          className="p-2 text-white hover:bg-white/10 rounded-xl transition-colors"
+    <header className="fixed top-0 left-0 w-full z-50 bg-[#fafafa]/90 dark:bg-[#0a0a0a]/90 backdrop-blur-md border-b border-black/10 dark:border-white/10 transition-colors">
+      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+        {/* Brand */}
+        <Link
+          to="/"
+          className="text-sm font-semibold tracking-[0.15em] uppercase text-neutral-950 dark:text-white"
         >
-          {isOpen ? <X size={28} /> : <Menu size={28} />}
-        </button>
+          Hans<span className="text-neutral-400 dark:text-neutral-500">.Dev</span>
+        </Link>
+
+        {/* Desktop Links + Theme Toggle */}
+        <div className="hidden md:flex items-center gap-8">
+          <nav className="flex items-center gap-8">
+            {NAV_ITEMS.map((item) => {
+              const active = isPathActive(item.path);
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={`text-xs font-mono tracking-wider uppercase transition-colors ${
+                    active
+                      ? 'text-neutral-950 dark:text-white font-semibold'
+                      : 'text-neutral-500 hover:text-neutral-950 dark:hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <button
+            type="button"
+            onClick={() => setIsDark((prev) => !prev)}
+            aria-label="Toggle theme"
+            className="p-2 border border-black/15 dark:border-white/15 text-neutral-700 dark:text-neutral-300 hover:border-black dark:hover:border-white transition-colors"
+            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          >
+            {isDark ? <Sun size={14} /> : <Moon size={14} />}
+          </button>
+        </div>
+
+        {/* Mobile Controls */}
+        <div className="md:hidden flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setIsDark((prev) => !prev)}
+            aria-label="Toggle theme"
+            className="p-1.5 border border-black/15 dark:border-white/15 text-neutral-700 dark:text-neutral-300"
+          >
+            {isDark ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsOpen((prev) => !prev)}
+            aria-label="Toggle navigation"
+            className="text-neutral-700 dark:text-neutral-300 p-1"
+          >
+            {isOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
       </div>
 
-      {/* MOBILE OVERLAY MENU */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: -20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: -20 }}
-            className="absolute top-24 left-4 right-4 bg-black/95 backdrop-blur-2xl border border-white/10 rounded-[2.5rem] p-8 flex flex-col gap-4 shadow-2xl lg:hidden"
-          >
-            {menuItems.filter(item => item.label !== "Hans.Dev").map((item) => (
-              <Link 
-                key={item.label} 
+      {/* Mobile Menu */}
+      {isOpen && (
+        <div className="md:hidden bg-[#fafafa] dark:bg-[#0a0a0a] border-b border-black/10 dark:border-white/10 px-6 py-4 space-y-3">
+          {NAV_ITEMS.map((item) => {
+            const active = isPathActive(item.path);
+            return (
+              <Link
+                key={item.path}
                 to={item.path}
-                className="flex justify-between items-center p-4 bg-white/5 rounded-2xl border border-white/5 hover:border-green-500/50 transition-all group"
+                onClick={() => setIsOpen(false)}
+                className={`block text-xs font-mono uppercase tracking-wider py-1.5 ${
+                  active
+                    ? 'text-neutral-950 dark:text-white font-semibold'
+                    : 'text-neutral-500 hover:text-neutral-950 dark:hover:text-white'
+                }`}
               >
-                <span className="text-sm font-bold uppercase tracking-[0.2em] text-slate-300 group-hover:text-white">
-                  {item.label}
-                </span>
-                <ChevronRight size={18} className="text-green-500" />
+                {item.label}
               </Link>
-            ))}
-            
-            {/* Status Info di dalam menu mobile */}
-            <div className="mt-4 pt-6 border-t border-white/10 flex justify-between items-center px-2">
-              <span className="text-[10px] font-mono text-slate-500 tracking-tighter uppercase font-bold">System_Active: v2.0</span>
-              <div className="flex gap-1">
-                <div className="w-1 h-1 bg-green-500 rounded-full animate-bounce"></div>
-                <div className="w-1 h-1 bg-green-500 rounded-full animate-bounce [animation-delay:0.2s]"></div>
-                <div className="w-1 h-1 bg-green-500 rounded-full animate-bounce [animation-delay:0.4s]"></div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </nav>
+            );
+          })}
+        </div>
+      )}
+    </header>
   );
 };
 

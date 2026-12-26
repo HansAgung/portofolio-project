@@ -1,73 +1,93 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { NavHashLink } from 'react-router-hash-link';
+import { ArrowRight } from 'lucide-react';
 import photo1 from '../../../assets/1.jpeg';
 import photo2 from '../../../assets/2.jpeg';
 import photo3 from '../../../assets/3.jpeg';
-import { NavHashLink } from 'react-router-hash-link';
 
 const HeroGamified = () => {
   const images = [photo2, photo1, photo3];
 
   return (
-    <section className="relative w-full h-full flex flex-col items-center justify-center pt-20 overflow-hidden bg-[#020617]">
-      
-      {/* --- BACKGROUND LAYER: 3 FOTO SEJAJAR --- */}
-      <div className="absolute inset-0 z-0 flex w-full h-full opacity-50 transition-opacity duration-1000">
+    <section className="relative w-full h-full flex flex-col items-center justify-center pt-16 overflow-hidden bg-[#020617]">
+      {/* Background Layer */}
+      <div className="absolute inset-0 z-0 flex w-full h-full opacity-35">
         {images.map((img, index) => (
-          <div 
+          <div
             key={index}
-            className="h-full flex-1 bg-cover bg-center bg-no-repeat border-x border-white/5 grayscale-[0.3] contrast-[1.1]"
+            className="h-full flex-1 bg-cover bg-center bg-no-repeat border-x border-white/5 grayscale-[0.4]"
             style={{ backgroundImage: `url(${img})` }}
           />
         ))}
-        {/* Overlay gelap agar teks tetap kontras */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#020617]/40 via-[#020617]/20 to-[#020617]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#020617]/70 via-[#020617]/60 to-[#020617]" />
       </div>
 
-      {/* --- GRID GAMIFIED LAYER --- */}
-      <div className="absolute inset-0 z-10 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]"></div>
-      
-      {/* --- KONTEN UTAMA --- */}
-      <div className="relative z-20 text-center px-4">
-        <motion.p 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-blue-500 font-mono tracking-[0.5em] text-xs mb-4 uppercase"
+      {/* Subtle Minimal Grid */}
+      <div className="absolute inset-0 z-10 bg-[linear-gradient(to_right,#94a3b80d_1px,transparent_1px),linear-gradient(to_bottom,#94a3b80d_1px,transparent_1px)] bg-[size:48px_48px]" />
+
+      {/* Main Content */}
+      <div className="relative z-20 text-center px-4 max-w-4xl mx-auto space-y-6">
+        <Motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-900/70 border border-slate-800 text-[11px] font-mono text-slate-300"
         >
-          [ Player One Ready ]
-        </motion.p>
-        
-        <motion.h1 
-          initial={{ y: 50, opacity: 0 }}
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+          Player One Ready · Open to Work
+        </Motion.div>
+
+        <Motion.h1
+          initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="text-6xl md:text-8xl font-black tracking-tighter uppercase italic leading-none"
+          transition={{ delay: 0.1 }}
+          className="text-5xl md:text-7xl font-bold tracking-tight text-white leading-[1.08]"
         >
-          Leveling Up <br /> 
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-600">
-            Digital Worlds
-          </span>
-        </motion.h1>
+          Leveling Up <br />
+          <span className="text-blue-500">Digital Worlds</span>
+        </Motion.h1>
 
-        <NavHashLink
-          smooth 
-          to="/about-me#experience-section"
-          className="group relative mt-10 md:mt-10 px-8 py-4 bg-blue-600 font-black uppercase tracking-widest text-sm skew-x-[-15deg] hover:bg-white hover:text-blue-600 transition-all shadow-[8px_8px_0px_#1e3a8a] hover:shadow-none hover:translate-x-2 hover:translate-y-2 inline-block"
+        <Motion.p
+          initial={{ y: 12, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.18 }}
+          className="text-sm md:text-base text-slate-300 max-w-xl mx-auto"
         >
-          Penasaran Dengan Saya?
-          <span className="absolute -top-1 -right-1 w-2 h-2 bg-white group-hover:bg-blue-600"></span>
-        </NavHashLink>
+          Full-Stack Web &amp; Mobile Engineer yang merancang antarmuka interaktif, arsitektur skalabel, dan pengalaman produk yang bersih.
+        </Motion.p>
+
+        <Motion.div
+          initial={{ y: 12, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.24 }}
+          className="flex flex-wrap items-center justify-center gap-3 pt-2"
+        >
+          <NavHashLink
+            smooth
+            to="/about-me#experience-section"
+            className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold tracking-wide flex items-center gap-2 transition-colors"
+          >
+            Mulai Eksplorasi <ArrowRight size={15} />
+          </NavHashLink>
+          <Link
+            to="/service#contact"
+            className="px-6 py-3 rounded-xl bg-slate-900/70 border border-slate-700 hover:border-slate-500 text-slate-200 text-xs font-semibold tracking-wide transition-colors"
+          >
+            Hubungi &amp; CV
+          </Link>
+        </Motion.div>
       </div>
 
-      {/* --- FLOATING HUD STATS --- */}
-      <div className="absolute bottom-10 left-10 hidden md:block border-l-2 border-blue-500 pl-4 py-2 z-20">
-        <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Current Tech Stack</p>
-        <p className="text-sm font-black text-white uppercase italic">PHP / JS / React Native</p>
+      {/* Minimal Corner HUD Metadata */}
+      <div className="absolute bottom-8 left-8 hidden md:block border-l border-slate-700 pl-3 z-20">
+        <p className="text-[10px] text-slate-500 font-mono uppercase">Core Stack</p>
+        <p className="text-xs font-medium text-slate-200">React · Laravel · React Native</p>
       </div>
 
-      <div className="absolute bottom-10 right-10 hidden md:block text-right z-20">
-        <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">System Status</p>
-        <p className="text-sm font-black text-green-500 animate-pulse font-mono uppercase tracking-tighter">STABLE // 100% FPS</p>
+      <div className="absolute bottom-8 right-8 hidden md:block text-right z-20">
+        <p className="text-[10px] text-slate-500 font-mono uppercase">Status</p>
+        <p className="text-xs font-mono text-emerald-400">Online // Ready</p>
       </div>
     </section>
   );

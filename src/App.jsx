@@ -1,6 +1,6 @@
 import React from 'react';
-// Ganti BrowserRouter menjadi HashRouter agar aman dari error 404 saat refresh di GitHub Pages
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { GamificationProvider } from './context/GamificationProvider';
 import Navbar from './components/Navbar';
 import Home from './components/pages/Home/index';
 import Service from './components/pages/Service/index';
@@ -13,24 +13,31 @@ import ForumIlmu from './components/pages/IlmuDaging/ForumIlmu';
 function App() {
   return (
     <Router>
-      <div className="bg-[#020617] text-white min-h-screen">
-        <Navbar />
-        <Routes>
-          {/* Halaman Utama */}
-          <Route path="/" element={<Home />} />
-          <Route path="/about-me" element={<AboutMePage />} />
-          <Route path="/service" element={<Service />} />
-          <Route path="/project" element={<Project />} />
-          <Route path="/IlmuDaging" element={<IlmuDaging />} />
+      <GamificationProvider>
+        <div className="bg-[#fafafa] dark:bg-[#0a0a0a] text-neutral-950 dark:text-[#fafafa] min-h-screen transition-colors">
+          <Navbar />
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/about-me" element={<AboutMePage />} />
+            <Route path="/project" element={<Project />} />
+            <Route path="/IlmuDaging" element={<IlmuDaging />} />
+            <Route path="/service" element={<Service />} />
 
-          {/* Halaman Detail */}
-          <Route path="/IlmuDaging/tanya-jawab" element={<TanyaJawab />} />
-          <Route path="/IlmuDaging/forum-ilmu" element={<ForumIlmu />} />
+            {/* Legacy redirects */}
+            <Route path="/achievements" element={<Navigate to="/about-me" replace />} />
+            <Route path="/lab" element={<Navigate to="/project" replace />} />
+            <Route path="/reviews" element={<Navigate to="/service" replace />} />
+            <Route path="/hire-me" element={<Navigate to="/service" replace />} />
 
-          {/* CATCH-ALL: Jika user nyasar, lempar balik ke Home */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </div>
+            {/* Detail pages */}
+            <Route path="/IlmuDaging/tanya-jawab" element={<TanyaJawab />} />
+            <Route path="/IlmuDaging/forum-ilmu" element={<ForumIlmu />} />
+
+            {/* Catch-all */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
+      </GamificationProvider>
     </Router>
   );
 }

@@ -1,27 +1,55 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --bg-dark: #020617;
+  --bg-primary: #fafafa;
+  --bg-surface: #ffffff;
+  --text-primary: #0a0a0a;
+  --text-muted: #525252;
+  --border-subtle: rgba(10, 10, 10, 0.12);
 }
 
-html, body {
+html.dark {
+  --bg-primary: #0a0a0a;
+  --bg-surface: #121212;
+  --text-primary: #fafafa;
+  --text-muted: #a3a3a3;
+  --border-subtle: rgba(255, 255, 255, 0.12);
+}
+
+html,
+body {
   margin: 0;
   padding: 0;
-  background-color: var(--bg-dark);
-  color: white;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
-  /* Hapus scroll-snap di sini jika membuat scroll terasa berat/kaku */
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-section {
-  width: 100%;
-  /* Ganti height: 100vh menjadi min-height agar bisa memanjang ke bawah */
-  min-height: 100vh; 
-  display: flex;
-  position: relative;
-  /* Hapus overflow: hidden agar konten tidak terpotong */
-  overflow: visible; 
+::selection {
+  background-color: var(--text-primary);
+  color: var(--bg-primary);
 }
 
-/* Khusus untuk HeroBio yang ingin tetap pas satu layar, 
-   kita bisa tambahkan class khusus nanti di komponennya */
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d4d4d4;
+  border-radius: 3px;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #262626;
+}
