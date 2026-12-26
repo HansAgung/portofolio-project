@@ -1,6 +1,9 @@
 import React from 'react';
 import Footer from '../../../components/Footer';
 import { certificateData } from '../../../data/certificates';
+import photo1 from '../../../assets/1.jpeg';
+import photo2 from '../../../assets/2.jpeg';
+import photo3 from '../../../assets/3.jpeg';
 
 const TIMELINE = [
   {
@@ -10,6 +13,7 @@ const TIMELINE = [
     description:
       'Memfokuskan fondasi pada algoritma, basis data, dan pengembangan web dasar. Membangun sistem enterprise pertama.',
     stack: ['SQL', 'PHP', 'Laravel', 'Data Structures'],
+    image: photo1,
   },
   {
     period: '2021 — 2023',
@@ -18,6 +22,7 @@ const TIMELINE = [
     description:
       'Merancang aplikasi web modern dengan arsitektur terstruktur, API yang terukur, dan antarmuka responsif.',
     stack: ['React', 'Node.js', 'Tailwind CSS', 'REST API'],
+    image: photo2,
   },
   {
     period: '2023 — Present',
@@ -26,6 +31,7 @@ const TIMELINE = [
     description:
       'Mengembangkan solusi end-to-end dengan fokus pada kesederhanaan, performa, dan keandalan jangka panjang.',
     stack: ['Next.js', 'TypeScript', 'PostgreSQL', 'CI/CD'],
+    image: photo3,
   },
 ];
 
@@ -62,16 +68,27 @@ const AboutMePage = () => {
             {TIMELINE.map((item, idx) => (
               <div
                 key={idx}
-                className="py-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-start"
+                className="relative overflow-hidden py-8 px-4 grid grid-cols-1 md:grid-cols-12 gap-6 items-start"
               >
-                <div className="md:col-span-3 space-y-1">
+                {item.image && (
+                  <>
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="absolute inset-0 w-full h-full object-cover grayscale opacity-20 dark:opacity-15 pointer-events-none select-none"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#fafafa]/90 via-[#fafafa]/80 to-[#fafafa]/60 dark:from-[#0a0a0a]/90 dark:via-[#0a0a0a]/80 dark:to-[#0a0a0a]/60 pointer-events-none" />
+                  </>
+                )}
+
+                <div className="relative z-10 md:col-span-3 space-y-1">
                   <span className="block text-xs font-mono text-neutral-500">{item.period}</span>
                   <span className="block text-[11px] font-mono uppercase tracking-wider text-neutral-400">
                     {item.category}
                   </span>
                 </div>
 
-                <div className="md:col-span-9 space-y-3">
+                <div className="relative z-10 md:col-span-9 space-y-3">
                   <h3 className="text-lg font-semibold text-neutral-950 dark:text-white">
                     {item.title}
                   </h3>

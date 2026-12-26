@@ -1,25 +1,29 @@
 import React from 'react';
-import { Mail, ArrowUpRight } from 'lucide-react';
+import { Mail, ArrowUpRight, Layout, Globe, Smartphone, Cpu } from 'lucide-react';
 import Footer from '../../../components/Footer';
 
 const SERVICES = [
   {
     index: '01',
+    icon: Layout,
     title: 'UI/UX Design',
     desc: 'Desain antarmuka minimalis dan sistem desain terstruktur menggunakan Figma.',
   },
   {
     index: '02',
+    icon: Globe,
     title: 'Web Development',
     desc: 'Pengembangan aplikasi web modern (React, Next.js, Laravel) yang cepat dan terukur.',
   },
   {
     index: '03',
+    icon: Smartphone,
     title: 'Mobile App Development',
     desc: 'Aplikasi Android/iOS (Flutter/React Native) dengan arsitektur bersih dan pengujian ketat.',
   },
   {
     index: '04',
+    icon: Cpu,
     title: 'Machine Learning',
     desc: 'Pengembangan model machine learning, pemrosesan data, dan integrasi AI untuk solusi cerdas.',
   },
@@ -45,16 +49,22 @@ const ServicesPage = () => {
 
         {/* Services Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {SERVICES.map((s) => (
-            <div
-              key={s.index}
-              className="border border-black/10 dark:border-white/10 bg-white dark:bg-transparent p-8 space-y-3"
-            >
-              <span className="text-xs font-mono text-neutral-500">{s.index}</span>
-              <h2 className="text-xl font-semibold text-neutral-950 dark:text-white">{s.title}</h2>
-              <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">{s.desc}</p>
-            </div>
-          ))}
+          {SERVICES.map((s) => {
+            const Icon = s.icon;
+            return (
+              <div
+                key={s.index}
+                className="border border-black/10 dark:border-white/10 bg-white dark:bg-transparent p-8 space-y-4"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-mono text-neutral-500">{s.index}</span>
+                  <Icon size={18} className="text-neutral-700 dark:text-neutral-300" />
+                </div>
+                <h2 className="text-xl font-semibold text-neutral-950 dark:text-white">{s.title}</h2>
+                <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">{s.desc}</p>
+              </div>
+            );
+          })}
         </div>
 
         {/* Direct Contact */}

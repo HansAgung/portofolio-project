@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
-import { motion as Motion } from 'framer-motion';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
 import AnatomyDiagram from './AnatomyDiagram';
 import Footer from '../../Footer';
 import { projects } from '../../../data/projectData';
@@ -29,14 +29,23 @@ const CAPABILITIES = [
 
 const HomePage = () => {
   const featuredProjects = (projects || []).slice(0, 3);
+  const [mobilePhotoIdx, setMobilePhotoIdx] = useState(0);
+  const heroPhotos = [photo1, photo2, photo3];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setMobilePhotoIdx((prev) => (prev + 1) % 3);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, []);
 
   return (
     <div className="w-full bg-[#fafafa] dark:bg-[#0a0a0a] text-neutral-950 dark:text-[#fafafa] min-h-screen pt-16 transition-colors">
       {/* SECTION 1: FULL-SCREEN HERO WITH 3-PHOTO MONOCHROME BACKDROP */}
       <section className="relative w-full min-h-[calc(100vh-4rem)] flex items-center overflow-hidden border-b border-black/10 dark:border-white/10">
-        {/* 3-Panel Full-Screen Monochrome Photo Strip */}
-        <div className="absolute inset-0 grid grid-cols-3 pointer-events-none select-none">
-          {[photo1, photo2, photo3].map((src, i) => (
+        {/* Desktop: 3-Panel Full-Screen Monochrome Photo Strip */}
+        <div className="hidden md:grid absolute inset-0 grid-cols-3 pointer-events-none select-none">
+          {heroPhotos.map((src, i) => (
             <div key={i} className="relative w-full h-full overflow-hidden">
               <img
                 src={src}
@@ -45,6 +54,22 @@ const HomePage = () => {
               />
             </div>
           ))}
+        </div>
+
+        {/* Mobile: Single Auto-Cycling Monochrome Photo */}
+        <div className="md:hidden absolute inset-0 pointer-events-none select-none">
+          <AnimatePresence mode="wait">
+            <Motion.img
+              key={mobilePhotoIdx}
+              src={heroPhotos[mobilePhotoIdx]}
+              alt={`Hans portrait ${mobilePhotoIdx + 1}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.8 }}
+              className="w-full h-full object-cover grayscale brightness-90 contrast-125 dark:brightness-100 dark:contrast-110"
+            />
+          </AnimatePresence>
         </div>
 
         {/* Light / Dark Mode Readability Overlay */}
@@ -101,8 +126,8 @@ const HomePage = () => {
             </h2>
           </div>
           <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-md">
-            Seperti kamera presisi, setiap perangkat lunak tersusun dari optik antarmuka, logika
-            rana, sensor data, dan rangka yang kokoh.
+            Bagaimana Mobile dan Web bekerja berdampingan melalui Backend dan Database, serta
+            berkolaborasi dengan Machine Learning untuk menghasilkan solusi yang tepat.
           </p>
         </div>
 
